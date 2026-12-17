@@ -1,16 +1,5 @@
 # 클라우드 자원 정리 체크리스트
 
-| 자원 | 실제 근거 |
-| --- | --- |
-| 첫 EC2 `i-0234c0225a2fa1970` | CloudTrail `RunInstances` 2026-12-17 20:44:44 KST, `TerminateInstances` 20:49:11 KST |
-| 최종 EC2 `i-0cc498d3ed15eb4f3` | 서울 리전 `ap-northeast-2`, CloudFormation 생성 완료 2026-12-18 00:47:35 KST, 삭제 완료 00:58:17 KST, EC2 콘솔 종료됨 |
-| 최종 EBS `vol-00278e6ebff528ab8` | 암호화된 gp3 8 GiB, 종료 시 삭제. 서울 볼륨 목록에서 삭제 확인 |
-| 공인 IPv4, 키페어, 보안 그룹, 실습 네트워크 | 스택과 EC2 종료로 정리 확인. 최종 스택 `codyssey-3-1-final-seoul` 삭제 완료 00:58:38 KST |
-| 임시 S3 파일·버킷 | 파일 1개 삭제 후 빈 버킷도 삭제 확인 |
-
-자원별 실제 청구 시작 시각은 청구 원장에서 확인하지 않았습니다. [첫 실습의 상세 정리](../cleanup-checklist.md) · [최종 실습 증빙](../seoul-gemini-verified.md)
-
-
 ## 전용 사용자 재검증 정리와 과금 확인
 
 2026-12-18 한국 시간 기준, 서울 `ap-northeast-2`에서 다시 검증한 서버는 `i-09bceb320ba80fb86`입니다.
@@ -25,16 +14,40 @@
 | 임시 S3 템플릿 | 스튜디오가 템플릿 1개를 올린 실습 버킷 | 객체를 삭제한 뒤 빈 버킷도 삭제. 버킷 목록 0건 재확인 |
 | IAM 사용자 `codyssey-mission31-audit` | 이 실습 전용 콘솔 사용자, 별도 API 액세스 키 발급 없음 | 사용자를 삭제하고 IAM 사용자 목록 0명 재확인 |
 
-CloudFormation 리소스, EC2와 EBS 조회 결과, 템플릿 S3, IAM을 대조했습니다. 위에서 추적한 실습 자원 중 정리 확인이 누락된 항목은 없습니다.
+### 자원별 청구 시작 시각 재조회
 
-### 실제 청구 조회와 과금 개시 판단
+2026-12-18 KST, AWS 결제 관리 계정에서 기존 보고서를 다시 조회했습니다.
 
-AWS 청구 콘솔에서 2026년 12월 청구서 요약 `USD 0.00`을 확인했습니다. 이는 조회 당시 표시 합계이며, 이번 실습 청구 확정액이나 자원별 과금 개시 시각은 아닙니다. 기존 AWS 비용 데이터 내보내기는 0건이라 개별 ID의 `UsageStartDate`를 확보하지 못했습니다. 월별 예산 알림 화면은 유효한 수신 이메일을 요구해 생성하지 못했습니다.
+| 조회 위치 | 조회 결과 |
+| --- | --- |
+| AWS 결제 및 비용 관리 → 데이터 내보내기 | 생성된 내보내기 0건. 자원 ID가 포함된 CUR 원장 행을 열 수 없었습니다. |
+| Cost Explorer → 리소스 필터의 서비스 | 반환된 서비스 목록 0건. |
+| AWS 기본 사용 보고서 → EC2 → 2026-12-17~18 → 시간별 CSV | `report-amazonec2-20261217-20261218.csv`의 헤더에 `Resource`, `StartTime`, `EndTime`이 있고 데이터 행은 0건입니다. |
 
-| 비용 대상 | 과금 개시 조건 | 이번 실습의 증빙 |
+12월 청구서 요약과 비용 화면은 조회 당시 `USD 0.00`을 표시했습니다. 자원별 비용 행과 사용 시작 시각은 위 재조회에서도 확보되지 않았습니다.
+
+| 비용 대상 | AWS에서 확인한 생성·연결과 종료 상태 | 청구 보고서의 실제 사용 시작 시각 |
 | --- | --- | --- |
-| EC2 | 온디맨드 인스턴스가 실행 상태에 들어갈 때 | 02:37:57은 CloudTrail 생성 요청 시각이며 청구 원장 시작 시각은 미확인 |
-| EBS | 볼륨 용량이 프로비저닝될 때 | 부팅 장치에서 8 GiB와 ID 확인. 청구 원장 시작 시각은 미확인 |
-| 공인 IPv4 | AWS 리소스에 공인 주소가 할당되어 사용 중일 때 | EC2 자동 할당과 종료 후 주소 해제 확인. 청구 원장 시작 시각은 미확인 |
+| EC2 `i-09bceb320ba80fb86` | CloudTrail `RunInstances` 02:37:57 KST. 동일 인스턴스 `TerminateInstances` 02:39:58 KST. 콘솔에서 종료됨 재확인 | `lineItem/UsageStartDate` 미확인 |
+| EBS `vol-0cd112415198aa5e3` | 부팅 디스크 암호화 gp3 8 GiB. EC2 종료 후 서울 볼륨 목록 0건 | `lineItem/UsageStartDate` 미확인 |
+| 자동 할당 공인 IPv4 | ENI `eni-08e4828dca4e1d7e0`에 연결된 주소. 서버 종료 후 연결된 공인 IPv4 없음 | 주소 사용의 청구 행과 `lineItem/UsageStartDate` 미확인 |
 
-[AWS EC2 상태와 요금](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html) · [공인 IPv4 요금](https://aws.amazon.com/vpc/pricing/) · [비용 보고서 사용 시작 시각 정의](https://docs.aws.amazon.com/cur/latest/userguide/Lineitem-columns.html)
+자원 ID를 포함한 CUR를 확보하면 실습 계정과 기간을 좁혀 EC2 인스턴스 ID, EBS 볼륨 ID와 공인 IPv4 사용 유형에 해당하는 행을 대조하고, 각 행의 `lineItem/UsageStartDate`를 UTC로 기록합니다. CloudTrail의 생성 요청 시각은 자원 이벤트로 기록합니다. [AWS 사용 시각·리소스 ID 필드 설명](https://docs.aws.amazon.com/cur/latest/userguide/Lineitem-columns.html) · [AWS 비용 보고서 설정](https://docs.aws.amazon.com/cur/latest/userguide/cur-create.html)
+
+### 삭제 후 최종 누락 확인
+
+CloudFormation 스택과 리소스별 삭제 상태, EC2·EBS·공인 IPv4 재조회, S3 버킷 목록, IAM 사용자 목록을 대조했습니다. 고정 Elastic IP는 생성하지 않았습니다.
+
+**최종 정리 판정 · 위 목록에서 추적한 최신 실습 자원의 정리 확인 누락 0건.**
+
+## 이전 실습의 자원 정리
+
+| 자원 | 실제 근거 |
+| --- | --- |
+| 첫 EC2 `i-0234c0225a2fa1970` | CloudTrail `RunInstances` 2026-12-17 20:44:44 KST, `TerminateInstances` 20:49:11 KST |
+| 00:56 KST EC2 `i-0cc498d3ed15eb4f3` | 서울 리전 `ap-northeast-2`, CloudFormation 생성 완료 2026-12-18 00:47:35 KST, 삭제 완료 00:58:17 KST, EC2 콘솔 종료됨 |
+| 00:56 KST EBS `vol-00278e6ebff528ab8` | 암호화된 gp3 8 GiB, 종료 시 삭제. 서울 볼륨 목록에서 삭제 확인 |
+| 공인 IPv4, 키페어, 보안 그룹, 실습 네트워크 | 스택과 EC2 종료로 정리 확인. 00:56 KST 스택 `codyssey-3-1-final-seoul` 삭제 완료 00:58:38 KST |
+| 임시 S3 파일·버킷 | 파일 1개 삭제 후 빈 버킷도 삭제 확인 |
+
+자원별 실제 청구 시작 시각은 청구 원장에서 확인하지 않았습니다. [첫 실습의 상세 정리](../cleanup-checklist.md) · [00:56 KST 실습 증빙](../seoul-gemini-verified.md)

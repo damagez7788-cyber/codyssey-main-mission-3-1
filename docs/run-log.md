@@ -6,7 +6,8 @@
 
 ### 콘솔 접속 주체와 실습 권한
 
-- 전환 전은 프로젝트의 `AccountFullAccessRole` 역할 세션, 전환 후는 `codyssey-mission31-audit` IAM 사용자입니다. 같은 실습 프로젝트(계정 번호 끝자리 `8103`)의 콘솔에 별도 세션으로 로그인하고 서울 리전 `ap-northeast-2`를 선택했습니다. 실습 계정 접근과 작업 주체를 별도로 증빙하기 위한 전환입니다.
+- **전환 전** · AWS 세션 선택 화면의 계정은 `New Project (********8103)`, 로그인 주체는 Builder ID 프로젝트의 `AccountFullAccessRole`이었습니다.
+- **전환 후** · 같은 계정 번호 끝자리 `8103`의 별도 AWS 콘솔 세션에는 `Account access: codyssey-mission31-audit`가 표시됐습니다. 이 IAM 사용자로 로그인하고 서울 리전 `ap-northeast-2`를 선택했습니다. 콘솔 접속에 실제로 쓰인 사용자와 실습 자원 생성에 쓰인 프로젝트 역할을 따로 확인하기 위해 전환했습니다.
 - IAM 사용자 목록에 표시된 ARN은 `arn:aws:iam::********8103:user/codyssey-mission31-audit`입니다. IAM의 콘솔 마지막 로그인 표시와 CloudTrail 사용자 이름을 대조했습니다. 서울 CloudTrail에는 이 사용자의 `DescribeRegions`(02:26:46 KST)과 `CreateEnvironment`(02:26:54 KST)이 기록됐습니다.
 - 연결 정책은 `AmazonEC2ReadOnlyAccess`, `AWSCloudShellFullAccess`, `AWSCloudTrail_ReadOnlyAccess`입니다. 서버와 네트워크의 생성·삭제는 프로젝트 역할이 시작한 CloudFormation 스택에서 수행했습니다. CloudShell은 계정 확인 대기 오류로 열리지 않아 `aws sts get-caller-identity`의 직접 출력은 확보하지 못했습니다. 위 ARN은 AWS IAM 콘솔에서 읽은 값입니다.
 
@@ -46,7 +47,14 @@ finishReason=STOP
 웹 서버는 웹 브라우저의 요청을 받아 웹 페이지를 전달해 주는 역할을 합니다.
 ```
 
-Nginx의 200은 같은 EC2 내부의 HTTP 서비스 동작을 확인합니다. Gemini의 200과 답변은 같은 EC2에서 보낸 인증 요청의 성공을 확인합니다. 공개 웹 서비스 외부 접속과 CloudShell 명령 성공은 이 두 응답의 검증 범위에 포함되지 않습니다. [같은 인스턴스의 종료 및 IAM 정리 기록](cleanup-checklist.md#전용-사용자-재검증-정리와-과금-확인)
+### HTTP 200의 확인 범위
+
+| 요청 | 확인된 범위 | 별도 확인이 필요한 항목 |
+| --- | --- | --- |
+| EC2 내부 Nginx `GET http://127.0.0.1/health` | 같은 EC2의 Nginx가 요청을 받아 `healthy`를 응답함 | 인터넷의 다른 PC에서 이 서비스에 접속할 수 있는지 |
+| 같은 EC2에서 Gemini `POST …:generateContent` | Gemini API 인증과 모델 요청이 성공했으며 실제 답변을 받음 | Bedrock 호출 권한, AWS IAM 로그인 주체 및 CloudShell STS 명령 성공 |
+
+[같은 인스턴스의 종료 및 IAM 정리 기록](cleanup-checklist.md#전용-사용자-재검증-정리와-과금-확인)
 
 ## 이전 실습 기록 · 2026-12-18 00:56 KST
 
