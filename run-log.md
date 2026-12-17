@@ -54,3 +54,22 @@ CloudShell은 계정 확인 진행 중 오류를 표시했습니다. 기존 로�
 ### 콘솔의 실제 접근 방식
 
 AWS 콘솔에는 Builder ID의 실습 프로젝트 역할 세션으로 접근했습니다. OS 계정 `ec2-user`와 AWS IAM 콘솔 사용자는 서로 다른 로그인입니다. 실습 EC2에 연결한 역할은 최초 Bedrock 검증에서 STS로 확인했습니다. 별도로 생성한 IAM 사용자의 콘솔 로그인 및 사용자 ARN, 전환 전후 계정 표시, 개인키의 사전 권한 출력은 이 실습에서 확보하지 못했습니다. [최종 성공 및 정리 확인](seoul-gemini-verified.md)
+
+
+## 2차 평가 후 확인한 세션, SSH 출력 및 HTTP 확인 범위
+
+AWS 서울 콘솔 상단에서 계정 표시 `New Project (********8103)`과 `AccountFullAccessRole` 역할 세션을 다시 확인했습니다. 전체 계정 번호는 공개 제출 문서에서 가렸습니다. 관리 프로젝트로 접근해 실습 계정에서만 자원을 다루기 위해 이 프로젝트 역할 세션을 사용했습니다. IAM 사용자 목록 조회 결과는 `IAM 사용자 (0)`였습니다. 별도 IAM 사용자 로그인으로 전환한 기록 및 사용자 ARN은 확보하지 못했습니다.
+
+최종 EC2 `i-0cc498d3ed15eb4f3`에 사용한 키페어는 `codyssey-3-1-final-seoul`이며 개인키는 작업 PC의 `mission3-1-local-verification/final-seoul-ssh`에 임시 보관 후 삭제했습니다. 접속 직후 실행한 `whoami && python3 --version && lsblk -ndo NAME,SERIAL,SIZE` 출력은 아래와 같습니다.
+
+```text
+ec2-user
+Python 3.9.25
+nvme0n1 vol00278e6ebff528ab8   8G
+```
+
+| HTTP 200을 받은 검사 | 확인된 범위 | 그 검사로 확인할 수 없는 범위 |
+| --- | --- | --- |
+| 첫 EC2 내부 `/health` | 해당 EC2 내부의 Nginx가 요청을 처리함 | 이 내부 요청만으로 외부 서비스 공개 도달 여부를 판단할 수 없음. 별도 외부 확인은 3-2 기록에 있음 |
+| 첫 EC2에서 외부 HTTPS | 인스턴스에서 외부 네트워크로 HTTPS 요청을 보낼 수 있음 | 모델 추론 권한, AI 인증 및 AI 답변을 보장하지 않음 |
+| 최종 서울 EC2에서 Gemini POST | 환경변수로 전달한 키로 Gemini API 인증 및 모델 답변 1건 성공. HTTP 200, `STOP` | Bedrock 권한이나 별도 IAM 사용자 로그인은 이 응답으로 확인할 수 없음. 기존 Bedrock은 오류 반환 |
