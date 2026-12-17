@@ -34,4 +34,4 @@ AWS는 이 오류와 0으로 표시되는 적용 한도를 계정 제한의 징�
 | PC에서 최초 Gemini 인증 시도 | HTTP 401, `UNAUTHENTICATED`, `ACCESS_TOKEN_TYPE_UNSUPPORTED` | 같은 모델과 같은 요청 코드에서 키를 입력창에 다시 붙여넣어 HTTP 200과 실제 텍스트 반환을 확인. 최초 키 입력 실패의 세부 원인은 확정하지 못했습니다. |
 | 12-18 최종 서울 EC2, 키를 SSH 표준 입력과 환경변수로 전달 | `HTTP_STATUS=200`, `gemini-3.1-flash-lite`, `STOP` | 실제 한국어 답변을 확인한 뒤 EC2, 루트 디스크, 스택 및 S3를 정리했습니다. |
 
-Nginx 내부 HTTP 200은 웹서버 검증으로, 마지막 Gemini HTTP 200은 모델 호출 검증으로 각각 기록했습니다. Bedrock의 모델 호출 성공과 별도 IAM 사용자 콘솔 전환 증빙은 확보하지 않았습니다. [실제 요청과 응답 확인](run-log.md#최종-실행-명령과-확인된-결과)
+위 표의 초기 실습에서는 Bedrock 모델 호출이 제한되었고 12월 18일 00:56 KST에 Gemini 답변을 확인했습니다. 같은 날 02:26~02:39 KST 재검증에서는 전용 IAM 사용자로 콘솔에 로그인하고, 같은 서울 EC2에서 SSH 접속과 내부 Nginx HTTP 200 및 Gemini HTTP 200을 확인했습니다. CloudShell 계정 확인 오류로 IAM 사용자 세션의 STS 직접 출력은 확보하지 못했습니다. [최신 IAM 로그인·SSH·HTTP 실행 기록](docs/run-log.md#2026-12-18-전용-iam-사용자와-동일-ec2-재검증)
