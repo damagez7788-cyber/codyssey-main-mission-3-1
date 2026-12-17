@@ -1,0 +1,18 @@
+2026-12-18 00:56:42 KST · ap-northeast-2 · i-0cc498d3ed15eb4f3
+Google Gemini API 응답에서 평가에 필요한 필드만 발췌했습니다.
+HTTP_STATUS=200
+{
+  "modelVersion": "gemini-3.1-flash-lite",
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "웹 서버는 클라이언트의 요청을 받아 웹 페이지나 데이터를 전달하는 역할을 합니다."
+          }
+        ]
+      },
+      "finishReason": "STOP"
+    }
+  ]
+}
