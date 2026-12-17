@@ -13,3 +13,13 @@
 | CloudFormation | `codyssey-seoul-lab-b7fd1f9951` | 스택 이벤트 `DELETE_COMPLETE` 20:50:04, 활성 스택 목록 0개 |
 
 조직의 리전 정책과 콘솔 표시 목록에는 사용자가 요청한 서울 리전 추가가 반영되어 있습니다.
+
+## Gemini 재검증 자원 정리
+
+| 자원 | 정리 확인 |
+| --- | --- |
+| EC2 `i-031a727286c99a231` | CloudFormation 인스턴스 `DELETE_COMPLETE` 22:49:43 KST. EC2 콘솔에서 종료됨 확인 |
+| 부팅 EBS `vol-058c15d6208d88b6c` | 서울 볼륨 목록을 새로고침해 해당 디스크가 삭제됐음을 확인 |
+| 실습 전용 키페어, 보안 그룹 및 네트워크 | CloudFormation 리소스별 삭제 완료 확인 |
+| CloudFormation `codyssey-3-1-gemini-lab` | `DELETE_COMPLETE` 22:50:04 KST |
+| 임시 템플릿 및 S3 버킷 | 템플릿 1개 삭제 후 빈 버킷 삭제 성공 확인 |

@@ -1,7 +1,7 @@
 # AWS 작업 공간과 실제 AI 연결
 
 강준권 · 본과정 3-1.
-2026-12-17 서울 EC2·SSH·Nginx 검증과 정리를 완료했습니다. 서울 Bedrock의 Titan Text Embeddings V2 계정 적용 한도가 분당 요청과 토큰 모두 0임을 확인했습니다. [실제 실행 기록](run-log.md) · [오류 기록](troubleshooting.md) · [정리 확인](cleanup-checklist.md)
+2026-12-17 서울 EC2·SSH·Nginx 검증과 정리를 완료했습니다. 서울 Bedrock의 Titan Text Embeddings V2 계정 적용 한도가 분당 요청과 토큰 모두 0임을 확인했습니다. PC에서 Gemini API의 HTTP 200과 답변을 확인했고 서울 EC2에서는 Gemini API까지의 연결을 확인했습니다. 서울 EC2에서 실제 AI 답변을 받는 검증이 남아 있습니다. [실제 실행 기록](run-log.md) · [오류 기록](troubleshooting.md) · [정리 확인](cleanup-checklist.md)
 
 ## 과제 목표와 확인 위치
 

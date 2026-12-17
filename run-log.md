@@ -21,3 +21,15 @@ CloudShell은 계정 확인 진행 중 오류를 표시했습니다. 기존 로�
 ## 이후 호출 제한 확인
 
 서울 Service Quotas에서 Titan Text Embeddings V2의 계정 적용 한도가 분당 요청 0건, 분당 토큰 0개임을 확인했습니다. 모델의 서울 리전 내 지원 여부와 적용 한도를 대조했습니다. [오류 상세](troubleshooting.md#aws-bedrock-호출-거부)
+
+## Gemini 전환 확인
+
+| 확인 | 실제 결과 |
+| --- | --- |
+| Windows PC에서 API 호출 | 21:47:57 KST, `gemini-3.1-flash-lite`, HTTP 200, `finishReason=STOP`. 답변은 “웹 서버는 웹 브라우저의 요청을 받아 웹 페이지를 전달하는 역할을 합니다.” |
+| 서울 EC2 구성 | CloudFormation `codyssey-3-1-gemini-lab` 21:54:41 KST 생성 완료. t3.micro `i-031a727286c99a231`, `ap-northeast-2a`, 부팅 디스크 암호화 gp3 8 GiB, SSH `ec2-user`, Python 3.9.25 |
+| 서울 EC2에서 전송 경로 확인 | IMDSv2에서 서울 리전과 인스턴스 ID를 확인했습니다. 연결 검증용 테스트 값으로 Gemini API의 HTTP 400 응답을 받아 서울 서버에서 Google API까지 닿는 것을 확인했습니다. |
+| 서울 EC2에서 실제 AI 응답 | 인증된 호출의 응답 기록을 확보하지 못했습니다. 서울 서버에서 실제 답변을 수신하는 검증은 남아 있습니다. |
+| 재검증 자원 정리 | EC2 종료와 부팅 디스크 삭제를 AWS 콘솔에서 확인했습니다. 스택은 22:50:04 KST에 삭제 완료되었습니다. [정리 확인](cleanup-checklist.md#gemini-재검증-자원-정리) |
+
+입력 창은 키를 화면에서 가리고, SSH를 이용한 원격 실행에서는 키를 표준 입력으로 전달합니다. 제출 기록에는 키와 실습 접속 IP를 넣지 않습니다.

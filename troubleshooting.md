@@ -19,4 +19,8 @@
 
 계정 적용값이 0이므로 이 구성으로는 모델을 호출할 수 없습니다. Service Quotas에서는 적용값이 0으로 설정된 사유를 보여주지 않았습니다. CloudShell의 계정 확인 대기 메시지는 별도 증상으로 기록했습니다.
 
-Gemini API를 사용하는 경우에도 서울 EC2에서 실제 HTTP 2xx와 답변 본문을 함께 확인해야 AI 연결 성공으로 기록할 수 있습니다. [AWS 모델 지원 리전 안내](https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html)
+AWS는 이 오류와 0으로 표시되는 적용 한도를 계정 제한의 징후로 안내합니다. [AWS 호출 오류 안내](https://www.repost.aws/knowledge-center/bedrock-invokemodel-api-error) · [AWS 모델 지원 리전 안내](https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html)
+
+## Gemini API 인증 확인
+
+첫 PC 요청은 HTTP 401 `ACCESS_TOKEN_TYPE_UNSUPPORTED`를 반환했습니다. 기존 무료 프로젝트의 키를 입력 창에 다시 붙여넣은 다음, 같은 호출 코드와 모델로 재시도해 HTTP 200과 답변 본문을 확인했습니다. 첫 요청의 인증 실패 원인은 응답만으로 확정할 수 없습니다.
