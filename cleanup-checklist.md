@@ -38,3 +38,8 @@
 추적 기준은 서울 리전, CloudFormation 스택 이름, 실습 인스턴스 ID와 부팅 볼륨 ID입니다. 스택에 들어 있는 네트워크·키와 스택 바깥에서 만들어지는 S3 템플릿 및 EC2의 자동 할당 자원을 대조했습니다. 첫 실습에서는 같은 인스턴스 ID로 CloudTrail의 `RunInstances` 20:44:44와 `TerminateInstances` 20:49:11 KST를 확인했습니다. 마지막 실습의 EC2 삭제 이벤트는 00:58:17 KST였습니다. 스택 완료 이후 EC2와 EBS 콘솔을 새로 조회해 `종료됨`과 `이 리전에 볼륨이 없습니다`를 확인했고 S3 버킷 목록 0개도 확인했습니다. 이 콘솔 재조회는 스택 완료 뒤에 수행했으며 별도 초 단위 조회 시각은 보존하지 않았습니다.
 
 [EC2 상태와 과금](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html) · [공인 IPv4 비용](https://aws.amazon.com/vpc/pricing/)
+
+
+## 재조회 후 최종 누락 점검
+
+스택 리소스 목록과 EC2, EBS, S3 콘솔에서 확인할 자원을 대조했습니다. 대상인 두 실습 EC2, 두 부팅 EBS와 공인 주소, 실습 키, 보안 그룹, VPC·서브넷·라우팅·게이트웨이, 임시 S3 파일과 버킷의 정리 확인에서 빠진 항목은 없었습니다. 스택에 생성하지 않은 NAT Gateway, ALB, RDS, Elastic IP, 별도의 EBS 스냅샷은 삭제 대상에서 제외됐습니다. 다시 확인한 AWS 청구서에는 서비스별 청구기간 합계가 표시되며, 기존 비용 데이터 내보내기는 0건입니다. 자원 ID별 실제 청구 기준 사용 시작 시각은 확보할 수 없었습니다. 위에 기록한 CloudTrail 및 CloudFormation 이벤트 시각은 생성·삭제 시각으로 유지합니다.
