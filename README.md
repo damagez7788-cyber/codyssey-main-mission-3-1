@@ -24,31 +24,86 @@
 
 ## 과제 목표와 확인 위치
 
-실행과 정리 결과는 실행 기록 및 점검표에서, AI 요청 처리 과정은 호출 코드에서 확인할 수 있습니다.
+서울 리전에서 콘솔 로그인부터 서버 접속, 웹 응답, AI 요청, 자원 정리까지 확인한 과정입니다. 2026년 12월 18일 재검증 기록을 중심으로 읽습니다. 서버와 임시 계정은 삭제했으므로 아래 기록으로 결과를 확인할 수 있습니다.
 
-### 1. 서울 리전에 실습용 작업 공간 마련하기
+### 1. 실습용 IAM 사용자로 로그인하고 서울 리전 선택하기
 
-EC2는 AWS에서 빌려 쓰는 컴퓨터이고 EBS는 그 컴퓨터에 연결하는 디스크입니다. 서울 리전에서 EC2를 만들고 SSH로 접속했습니다. 서버 내부에서 Nginx의 `/health` 응답이 HTTP 200임을 확인했습니다.
+**IAM 사용자**는 실습에 필요한 권한을 따로 부여할 수 있는 AWS 사용자입니다. 루트 계정의 권한은 매우 넓어 일상 실습과 구분했습니다. **리전**은 서버를 둘 지역입니다. 로그인한 뒤 콘솔 오른쪽 위에서 아시아 태평양(서울)을 고르고 지역 코드가 `ap-northeast-2`인지 확인합니다.
 
-**평가자에게 보여줄 곳**
+**구현 내용 및 확인 방법**
 
-실행 기록에서 AWS IAM 로그인과 리전을 확인한 뒤 SSH 접속 결과와 Nginx 상태 확인을 보여줍니다. [실행 기록](docs/run-log.md#2026-12-18-전용-iam-사용자와-동일-ec2-재검증)
+실습 프로젝트 역할에서 전용 사용자로 다시 로그인한 기록을 열어 사용자 이름과 ARN(사용자를 구분하는 식별자)을 확인합니다. CloudTrail 활동 기록의 사용자와 대조합니다. 실제 서버 생성·삭제는 프로젝트 역할로 시작한 CloudFormation이 담당했습니다.
 
-### 2. 클라우드에서 AI API 요청하기
+**관련 소스코드**
 
-서버에서 Python 프로그램으로 AI API에 요청하고 응답을 기록할 수 있게 준비했습니다. API 키는 실행할 때 환경변수로 전달합니다.
+- [로그인 주체와 권한 · `docs/run-log.md` 7~12줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L7-L12)
+- [실습 서버의 지역 · `docs/run-log.md` 14~18줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L14-L18)
 
-**평가자에게 보여줄 곳**
+### 2. EC2를 만들고 키페어로 원격 접속하기
 
-Gemini 요청과 한국어 응답을 먼저 보여주고, 코드에서 API 키를 환경변수로 읽고 HTTP 상태를 기록하는 부분을 확인합니다. 12월 17일의 Bedrock 호출 제한도 별도로 기록했습니다. [Gemini 실행 출력](docs/run-log.md#같은-ec2의-gemini-요청과-응답) · [AI 호출 코드](call_ai.py) · [Bedrock 오류 기록](troubleshooting.md#aws-bedrock-호출-거부)
+**EC2**는 AWS에서 빌려 쓰는 컴퓨터입니다. 서울에서 운영체제와 서버 크기를 정하고 부팅 디스크와 키페어를 지정합니다. 키페어 중 공개키는 서버가 접속자를 확인할 때 쓰고 개인키는 내 PC에 보관합니다. 개인키를 잃으면 그 키로는 다시 접속할 수 없습니다.
 
-### 3. 실습 자원 정리 확인하기
+**구현 내용 및 확인 방법**
 
-사용한 서버를 종료하고 부팅 디스크가 삭제됐음을 AWS에서 확인했습니다. 생성과 삭제를 확인한 기록을 남겼습니다.
+접속을 허용한 PC 한 곳과 개인키 파일 권한을 먼저 확인합니다. SSH는 원격으로 명령을 실행하는 접속 방식입니다. 접속 후 `whoami`가 `ec2-user`를 반환한 줄과 `lsblk`에 나온 8GB 디스크 번호를 확인합니다. 콘솔 로그인 사용자와 서버 내부 사용자가 구별됩니다.
 
-**평가자에게 보여줄 곳**
+**관련 소스코드**
 
-정리 점검표에서 같은 서버·디스크·실습 IAM 사용자와 관련 자원을 삭제한 뒤 재조회한 결과를 보여줍니다. 청구 콘솔의 월간 조회 합계와 개별 자원의 과금 시작 시각도 구분해 기록했습니다. [정리·청구 점검표](docs/cleanup-checklist.md#전용-사용자-재검증-정리와-과금-확인)
+- [키 보관·접속 조건·명령 결과 · `docs/run-log.md` 14~24줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L14-L24)
+- [서버와 부팅 디스크 대조 · `docs/cleanup-checklist.md` 7~10줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L7-L10)
+
+### 3. 웹 서버를 설치하고 응답 확인하기
+
+서버가 켜져 있어도 웹 요청에 답할 프로그램이 준비되어야 합니다. Amazon Linux 2023에 Nginx를 설치하고 즉시 실행한 뒤, 상태 확인 주소인 `/health`에서 `healthy`라는 짧은 답을 돌려주도록 했습니다.
+
+**구현 내용 및 확인 방법**
+
+초기 설정이 끝났다는 `done`, Nginx가 실행 중이라는 `active`를 먼저 확인합니다. 서버 안에서 자기 자신을 가리키는 `127.0.0.1`로 요청했을 때 상태 코드 200과 본문 `healthy`가 함께 보입니다. 외부 PC의 접속 가능 여부는 별도 검사 대상입니다.
+
+**관련 소스코드**
+
+- [설치 명령과 내부 응답 · `docs/run-log.md` 18~34줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L18-L34)
+- [HTTP 200의 확인 범위 · `docs/run-log.md` 50~55줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L50-L55)
+
+### 4. 서버에서 AI에 질문하고 인증키 다루기
+
+**API**는 프로그램이 다른 서비스에 요청을 보내고 답을 받는 통로입니다. API 키는 요청자의 권한을 확인하는 비밀값입니다. 서버의 Python 프로그램이 실행 중에만 `AI_API_KEY` 환경변수를 읽어 요청에 사용하도록 했습니다. 키 값을 코드와 실행 예시에 적지 않고 응답 기록에서도 가립니다.
+
+**구현 내용 및 확인 방법**
+
+서버가 보낸 질문과 Gemini가 반환한 한국어 문장을 나란히 읽습니다. `HTTP_STATUS=200`은 요청이 처리됐다는 뜻이고, 실제 답변 내용은 그 아래 본문에서 확인합니다. 웹 서버의 `healthy`와는 각각 다른 요청의 결과입니다.
+
+**관련 소스코드**
+
+- [키 읽기와 응답 기록 · `call_ai.py` 40~66줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/call_ai.py#L40-L66)
+- [실제 질문과 답변 · `docs/run-log.md` 36~48줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L36-L48)
+
+### 5. 자원별 비용 발생 기준과 삭제 후 재확인
+
+서버를 만들면 부팅 디스크와 공인 주소도 연결될 수 있습니다. EC2는 실행 상태가 되면 컴퓨팅 사용 시간이, EBS는 저장공간이 할당되면 보유 기간과 용량이, 공인 IPv4는 주소가 할당된 동안 사용 시간이 비용 기준이 됩니다. 서버를 멈춰도 남은 디스크는 계속 비용이 발생할 수 있습니다.
+
+**구현 내용 및 확인 방법**
+
+생성한 자원 번호를 적고 스택 삭제 후 서버 종료, 볼륨 목록, 공인 주소 해제, 네트워크와 키페어, 임시 저장 파일과 IAM 사용자를 차례로 대조했습니다. 서울 리전 월간 청구량에는 다른 실습도 포함됩니다. 생성 요청 시각만으로 개별 자원의 청구 시작 시각을 확정할 수 없어 청구 내역과 따로 표시했습니다.
+
+**관련 소스코드**
+
+- [자원별 생성·삭제 대조 · `docs/cleanup-checklist.md` 3~15줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L3-L15)
+- [실제 청구량과 조회 한계 · `docs/cleanup-checklist.md` 37~55줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L37-L55)
+- [최종 누락 확인 · `docs/cleanup-checklist.md` 57~61줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L57-L61)
+
+### 6. 오류 메시지에서 원인을 좁히고 조치 기록하기
+
+오류가 나면 어느 단계에서 어떤 요청을 보냈는지 먼저 적습니다. 다음으로 오류 문구와 추정 원인을 구분하고, 바꾼 조건과 재시도 결과를 한 쌍으로 남깁니다. 그래야 나중에 같은 증상이 나타날 때 무엇부터 확인할지 알 수 있습니다.
+
+**구현 내용 및 확인 방법**
+
+Gemini가 인증을 거절한 401 기록과 키를 다시 입력한 뒤 받은 200 응답을 비교합니다. 재입력 뒤 성공했다는 사실까지만 확인했습니다. Bedrock의 호출 제한과 Gemini 인증 오류도 별개로 기록했습니다.
+
+**관련 소스코드**
+
+- [오류별 조건과 조치 · `troubleshooting.md` 29~35줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/troubleshooting.md?plain=1#L29-L35)
+- [인증키가 없을 때의 처리 · `call_ai.py` 47~49줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/call_ai.py#L47-L49)
 
 ## 실행 전 확정할 것
 
