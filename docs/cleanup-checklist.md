@@ -34,6 +34,26 @@
 
 자원 ID를 포함한 CUR를 확보하면 실습 계정과 기간을 좁혀 EC2 인스턴스 ID, EBS 볼륨 ID와 공인 IPv4 사용 유형에 해당하는 행을 대조하고, 각 행의 `lineItem/UsageStartDate`를 UTC로 기록합니다. CloudTrail의 생성 요청 시각은 자원 이벤트로 기록합니다. [AWS 사용 시각·리소스 ID 필드 설명](https://docs.aws.amazon.com/cur/latest/userguide/Lineitem-columns.html) · [AWS 비용 보고서 설정](https://docs.aws.amazon.com/cur/latest/userguide/cur-create.html)
 
+#### 실습 계정의 실제 청구 사용량 · 2026-12-18 16:10 KST
+
+AWS `New Project (********8103)` 실습 계정의 결제 및 비용 관리 → 청구서 → 2026년 12월 → 서비스별 요금 → Asia Pacific (Seoul)에서 사용 항목을 직접 펼쳐 확인했습니다. 다음 값은 당시 청구 화면에 표시된 12월 사용량과 요금입니다.
+
+| 비용 항목 | AWS 청구서 사용량 | 표시 단가 | 표시 요금 (USD) |
+| --- | ---: | ---: | ---: |
+| EC2 온디맨드 Linux `t3.micro` | 0.95 Hrs | USD 0.013/시간 | 0.01 |
+| EBS gp3 프로비저닝 저장공간 | 0.01 GB-Month | USD 0.0912/GB-Month | 0.00 |
+| 사용 중인 공인 IPv4 | 0.97 Hrs | USD 0.005/시간 | 0.00 |
+
+세 항목 모두 실습 계정의 서울 리전 12월 현재 사용량에 실제로 표시됩니다. 해당 계정은 3-1과 3-2 실습에서 함께 사용했으므로 개별 서버의 단독 사용량으로 환산할 수 없습니다. 청구 화면의 금액은 표시 자릿수로 반올림된 월간 집계이며 크레딧 차감 이후의 개별 비용이나 과금 시작 시각은 이 화면에서 확인할 수 없습니다.
+
+| 세부 시각을 확인하는 경로 | 실습 계정 재조회 결과 |
+| --- | --- |
+| CUR 2.0 데이터 내보내기 | `bcm-data-exports:ListExports` 액세스 거부. AWS 화면에서 조직 서비스 제어 정책(SCP)의 명시적 거부를 확인했습니다. |
+| Cost Explorer · 2026-12-17~18 · 시간별 | 시간별을 선택한 뒤 액세스 거부가 표시되며 비용·사용량 표에 데이터가 없습니다. |
+| AWS 기본 사용 보고서 · EC2 | 서비스 선택 후 기간 및 다운로드가 비활성화되어 CSV를 받을 수 없습니다. |
+
+따라서 이번 재조회에는 실제 월간 청구 사용량이 추가로 확보됐습니다. 자원 ID별 `lineItem/UsageStartDate`는 여전히 확보하지 못했습니다. 세부 보고서를 제공할 수 있는 권한이 필요하며, 시간별 CUR 2.0에서 리소스 ID와 사용 시작 시각을 함께 확인하는 방법을 적용할 수 있습니다. [AWS 데이터 내보내기 안내](https://docs.aws.amazon.com/cur/latest/userguide/dataexports-create-standard.html) · [CUR 2.0 리소스 필드 정의](https://docs.aws.amazon.com/cur/latest/userguide/table-dictionary-cur2.html)
+
 ### 삭제 후 최종 누락 확인
 
 CloudFormation 스택과 리소스별 삭제 상태, EC2·EBS·공인 IPv4 재조회, S3 버킷 목록, IAM 사용자 목록을 대조했습니다. 고정 Elastic IP는 생성하지 않았습니다.
