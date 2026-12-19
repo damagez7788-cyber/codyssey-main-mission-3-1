@@ -38,6 +38,9 @@ def build_request(provider, model, key):
 
 
 def main():
+    if sys.version_info < (3, 10):
+        print("Python 3.10 이상이 필요합니다. Amazon Linux 2023에서는 python3.11을 사용하세요.", file=sys.stderr)
+        return 2
     parser = argparse.ArgumentParser()
     parser.add_argument("--provider", choices=("openai", "gemini"), default="openai")
     parser.add_argument("--model", required=True)
@@ -60,9 +63,13 @@ def main():
             response = failure
         with response:
             status = response.status
-            body = response.read(262144).decode("utf-8", errors="replace")
+            data = response.read(262145)
+            if len(data) > 262144:
+                print("응답이 256 KiB를 초과해 저장하지 않았습니다.", file=sys.stderr)
+                return 1
+            body = data.decode("utf-8")
 
-        with args.out.open("x", encoding="utf-8") as output:
+        with open(args.out, "x", encoding="utf-8", opener=lambda p, flags: os.open(p, flags, 0o600)) as output:
             output.write(f"HTTP_STATUS={status}\n{body.replace(key, '[REDACTED]')}")
     except (OSError, ValueError):
         print("연결 또는 응답 기록에 실패했습니다.", file=sys.stderr)

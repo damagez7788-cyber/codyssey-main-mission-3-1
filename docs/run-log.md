@@ -1,5 +1,77 @@
 # 클라우드 인스턴스 및 AI API 실행 기록
 
+## 2026-12-19 서울 서버 검증
+
+**Python 3.11.18에서 테스트 6개 통과, Nginx 내부 요청 HTTP 200.** 이번에는 API 키를 입력하지 않았습니다. 테스트의 외부 API 응답은 모의 응답입니다. 실제 Gemini 호출은 [12월 18일의 요청과 응답](#같은-ec2의-gemini-요청과-응답)에서 확인합니다.
+
+### 서버와 SSH 접속 준비
+
+- 서울 `ap-northeast-2d` · Amazon Linux 2023 · `t3.micro` · `i-095d03decee1c5467`. 서울 실습 프로젝트에서 CloudFormation으로 만들었습니다.
+- PC의 전용 폴더 `review-20261219/private/lab31`에 개인키를 보관하고 공개키만 등록했습니다. 접속 전 Windows `Get-Acl`에서 허용 규칙 1개와 상속 차단을 확인했습니다. 실습 후 키 파일을 삭제했습니다.
+- 보안 그룹 `sg-03082eb1bc16ac724`의 CloudTrail 기록에서 TCP 시작·끝 포트 22와 접속 PC 한 곳(`/32`)을 확인했습니다. 접속 명령의 주소는 가렸습니다.
+- 서울 CloudShell은 계정 확인 대기 메시지로 환경을 열지 못했습니다. 이 회차에는 사용자를 추가하지 않았습니다. 이전 IAM 로그인 증빙은 [12월 18일 콘솔 기록](#콘솔-접속-주체와-실습-권한)에 있습니다.
+
+서버 초기화 단계에서 실행한 설치 및 설정 명령입니다.
+
+```bash
+dnf install -y python3.11 nginx
+printf 'healthy\n' > /usr/share/nginx/html/health
+systemctl enable --now nginx
+```
+
+### 서버에서 실행한 검사
+
+PC에서 `ssh -i ./lab31 ec2-user@<서버주소>` 방식으로 접속했습니다. 아래는 원격 실행 명령 중 결과를 출력한 부분입니다. 테스트 전에는 제출 파일 [call_ai.py](../call_ai.py)와 [test_call_ai.py](../tests/test_call_ai.py)를 서버의 같은 임시 폴더에 두었습니다.
+
+```bash
+whoami
+date -u '+%Y-%m-%d %H:%M:%S UTC'
+lsblk -ndo NAME,SERIAL,SIZE
+cloud-init status
+systemctl is-active nginx
+python3.11 --version
+curl -siS --max-time 5 http://127.0.0.1/health
+sha256sum call_ai.py test_call_ai.py
+python3.11 -B -m unittest -v
+```
+
+실제 SSH 출력입니다. 아래 06:32:25 UTC는 한국 시간 15:32:25입니다.
+
+```text
+ec2-user
+2026-12-19 06:32:25 UTC
+nvme0n1 vol014161ece19a4a6cf   8G
+status: done
+active
+Python 3.11.18
+HTTP/1.1 200 OK
+Server: nginx/1.30.8
+Date: Sat, 19 Dec 2026 06:32:28 GMT
+Content-Type: application/octet-stream
+Content-Length: 8
+Last-Modified: Sat, 19 Dec 2026 06:31:32 GMT
+Connection: keep-alive
+ETag: "6b2624c4-8"
+Accept-Ranges: bytes
+
+healthy
+e28cefbd349f4071660c3193db23160e7deda9bf79ddd39db586186b9d952cbe  call_ai.py
+22ca5b32cb5abdffca5c97eab9cea638a5dde5c18e2457ffc48624adc96cafb3  test_call_ai.py
+test_existing_file (test_call_ai.TestClient.test_existing_file) ... ok
+test_http_failure (test_call_ai.TestClient.test_http_failure) ... ok
+test_missing_key (test_call_ai.TestClient.test_missing_key) ... ok
+test_oversized_response_does_not_leave_partial_record (test_call_ai.TestClient.test_oversized_response_does_not_leave_partial_record) ... ok
+test_preserves_json_and_redacts_key (test_call_ai.TestClient.test_preserves_json_and_redacts_key) ... ok
+test_python_39_stops_before_request (test_call_ai.TestClient.test_python_39_stops_before_request) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.080s
+
+OK
+```
+
+디스크 일련번호에 하이픈을 넣으면 `vol-014161ece19a4a6cf`가 됩니다. [체크리스트](cleanup-checklist.md#자원별-체크리스트)의 디스크와 일치합니다. 저장소에서 같은 검사를 실행하려면 최상위 폴더에서 `python3.11 -B -m unittest discover -s tests -v`를 사용합니다.
+
 ## 2026-12-18 전용 IAM 사용자와 동일 EC2 재검증
 
 02:26 KST에 전용 IAM 사용자 접속을 확인했습니다. 02:39 KST에 같은 서울 EC2에서 SSH 접속, 내부 Nginx, 실제 Gemini 응답을 확인했습니다.
@@ -29,6 +101,12 @@ $ curl -siS --max-time 6 http://127.0.0.1/health
 HTTP/1.1 200 OK
 Server: nginx/1.30.8
 Date: Thu, 17 Dec 2026 17:39:39 GMT
+Content-Type: application/octet-stream
+Content-Length: 8
+Last-Modified: Thu, 17 Dec 2026 17:39:28 GMT
+Connection: keep-alive
+ETag: "6b241e50-8"
+Accept-Ranges: bytes
 
 healthy
 ```
@@ -41,11 +119,48 @@ healthy
 python3 call_ai.py --provider gemini --model gemini-3.1-flash-lite --out <임시경로>/response.txt
 POST /v1beta/models/gemini-3.1-flash-lite:generateContent
 요청: Reply with one short Korean sentence explaining what a web server does.
-HTTP_STATUS=200
-modelVersion=gemini-3.1-flash-lite
-finishReason=STOP
-웹 서버는 웹 브라우저의 요청을 받아 웹 페이지를 전달해 주는 역할을 합니다.
 ```
+
+다음은 원격 호출 시 저장한 위치 파일과 응답 파일입니다. 앞의 2줄은 인스턴스 메타데이터에서 읽었습니다. 상태 줄 다음 JSON은 원래 필드와 순서를 유지하되 서명과 요청 식별자 두 값만 가렸습니다. 00:56 회차의 발췌 파일과 구분합니다.
+
+```text
+REGION=ap-northeast-2
+INSTANCE=i-09bceb320ba80fb86
+HTTP_STATUS=200
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "웹 서버는 웹 브라우저의 요청을 받아 웹 페이지를 전달해 주는 역할을 합니다.",
+            "thoughtSignature": "[REDACTED]"
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 13,
+    "candidatesTokenCount": 20,
+    "totalTokenCount": 33,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 13
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.1-flash-lite",
+  "responseId": "[REDACTED]"
+}
+```
+
+입력 13토큰과 답변 20토큰이 합계 33토큰으로 기록됐습니다. `STOP`은 모델의 생성 종료 사유입니다. HTTP 상태와 실제 답변은 서로 따로 확인했습니다.
 
 ### HTTP 200의 확인 범위
 
@@ -55,6 +170,48 @@ finishReason=STOP
 | 같은 EC2에서 Gemini `POST …:generateContent` | Gemini API 인증과 모델 요청이 성공했으며 실제 답변을 받음 | Bedrock 호출 권한, AWS IAM 로그인 주체 및 CloudShell STS 명령 성공 |
 
 [같은 인스턴스의 종료 및 IAM 정리 기록](cleanup-checklist.md#전용-사용자-재검증-정리와-과금-확인)
+
+### 실행 환경과 신원 재확인
+
+**당시 결과** · 12월 18일 서버에서 확인한 Python은 3.9.25입니다. CloudShell은 “환경을 생성할 수 없습니다. 계정 확인이 진행 중입니다.”라는 메시지를 표시했습니다. 로그인한 IAM 사용자 ARN은 콘솔에서 확인했고 CloudShell의 STS 출력은 확보하지 못했습니다. EC2 내부 사용자인 `ec2-user`와 AWS 계정에 로그인한 IAM 사용자는 역할이 다릅니다.
+
+**다음 실습에서 실행할 명령** · 아래는 절차 설명입니다. 이전에 얻은 출력과 구별합니다.
+
+1. 실습용 IAM 사용자로 로그인합니다. 서울 리전의 **CloudShell**에서 아래 명령을 실행해 현재 자격 증명의 계정 번호와 ARN을 콘솔의 사용자와 비교합니다. 계정 번호와 고유 ID는 공개본에서 가립니다. 프로젝트 역할이나 EC2 역할로 실행하면 다른 주체가 나옵니다.
+
+```bash
+aws sts get-caller-identity --region ap-northeast-2 --output json
+```
+
+2. **SSH로 접속한 Amazon Linux 2023 서버**에서 시스템 Python을 유지하고 3.11을 별도로 사용합니다. 웹 서버 설치와 로컬 상태 확인은 아래 순서입니다.
+
+```bash
+sudo dnf install -y python3.11 nginx
+python3.11 --version
+sudo systemctl enable --now nginx
+printf 'healthy\n' | sudo tee /usr/share/nginx/html/health
+curl -i --max-time 6 http://127.0.0.1/health
+```
+
+3. **서버의 Bash**에서 아래 예시처럼 키를 가려서 입력합니다. 괄호 안에서만 환경변수가 유지됩니다. 터미널 기록에 키 값을 직접 쓰지 않습니다. 사용 중인 키는 자식 프로세스에서도 읽을 수 있으므로 실행 범위를 제한합니다. 출력 파일은 이번에 만든 전용 디렉터리에만 보관하고, 공개할 때는 키·서명·응답 ID를 검토합니다.
+
+```bash
+(
+  set -eu
+  set +x
+  umask 077
+  output_dir=$(mktemp -d)
+  trap 'unset AI_API_KEY' EXIT
+  read -rs -p 'API 키 입력 ' AI_API_KEY
+  printf '\n'
+  export AI_API_KEY
+  python3.11 call_ai.py --provider gemini --model gemini-3.1-flash-lite --out "$output_dir/response.txt"
+)
+```
+
+4. 상태와 JSON 본문을 확인하고, 제출용으로 가린 사본과 원본을 구분합니다. 작업 뒤 환경변수와 셸 기록, 임시 파일, SSH 키 보관 위치를 확인합니다. 실제 12월 18일에는 SSH 표준 입력을 사용했고 원격 임시 폴더 안에서만 응답 파일을 만들었습니다. 12월 19일 작업 PC의 기존 `audit-seoul-ssh` 경로에 개인키 파일이 남아 있지 않음을 확인했습니다.
+
+[AWS의 Python 버전 안내](https://docs.aws.amazon.com/linux/al2023/ug/python.html) · [STS 명령과 반환값](https://docs.aws.amazon.com/cli/latest/reference/sts/get-caller-identity.html)
 
 ## 이전 실습 기록 · 2026-12-18 00:56 KST
 

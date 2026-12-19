@@ -2,6 +2,14 @@
 
 강준권 · 본과정 3-1.
 
+[자원 점검표](docs/cleanup-checklist.md) · [실행 기록](docs/run-log.md) · [오류와 조치](docs/troubleshooting.md)
+
+## 실습 결과 한눈에 보기
+
+- **12월 19일 · [서울 EC2에서 Python 3.11.18 검증](docs/run-log.md#2026-12-19-서울-서버-검증)** — SSH 접속, Nginx 내부 응답 `200 OK`와 `healthy`, 오프라인 테스트 6건을 확인했습니다. API 키 없이 검사했고 [서버와 디스크를 정리](docs/cleanup-checklist.md#자원별-체크리스트)했습니다.
+- **12월 18일 · [실제 Gemini 응답](docs/run-log.md#같은-ec2의-gemini-요청과-응답)** — 당시 Python 3.9.25로 질문을 보내 HTTP 200과 한국어 답변을 받았습니다. 새 버전에서 실제 AI 요청까지 반복한 기록은 없습니다.
+- **확인이 남은 부분** — CloudShell의 계정 확인 대기로 실습 사용자 신원 조회 명령(STS)의 출력이 없습니다. [자원별 과금 시작 조건](docs/cleanup-checklist.md)과 생성·삭제 시간은 기록했고 개별 청구 시작 시각은 원장에서 확인하지 못했습니다.
+
 ## 최신 IAM 로그인과 SSH 증빙
 
 2026-12-18 02:26~02:39 KST, 서울 `ap-northeast-2`에서 전용 IAM 계정으로 콘솔에 로그인하고 실습 서버에 SSH로 접속했습니다.
@@ -17,14 +25,14 @@
 | 항목 | 확인할 증빙 |
 | --- | --- |
 | 1 · IAM 사용자와 SSH | 같은 실행 기록에 IAM 콘솔 ARN, 키 보관 경로와 파일 권한, 실제 SSH 명령의 `ec2-user` 출력을 모았습니다. [실행 기록](docs/run-log.md#2026-12-18-전용-iam-사용자와-동일-ec2-재검증) |
-| 4 · 실제 과금 시작 시각 | 실습 계정 청구서에서 서울 EC2 0.95시간, EBS gp3 0.01 GB-Month, 공인 IPv4 0.97시간을 확인했습니다. 계정의 CUR·시간별 조회 권한 제한으로 자원별 실제 청구 시작 시각은 미확인입니다. [청구 재조회](docs/cleanup-checklist.md#자원별-청구-시작-시각-재조회) |
+| 4 · 자원별 과금 시작과 정리 | [공식 양식 5열 표](docs/cleanup-checklist.md)에서 생성 시각, 요금이 시작되는 조건, 삭제 후 조회를 나란히 확인합니다. [청구 내역](docs/cleanup-checklist.md#자원별-청구-시작-시각-재조회)은 여러 실습의 월간 합계이며 자원별 실제 청구 시작 시각은 미확인입니다. |
 | 6 · 정리 누락 확인 | EC2·EBS·네트워크·키페어·S3·IAM의 삭제 결과를 대조했습니다. [삭제 후 최종 누락 확인](docs/cleanup-checklist.md#삭제-후-최종-누락-확인) |
 | 9 · 계정 전환과 이유 | 같은 실습 계정에서 프로젝트 역할과 전용 IAM 사용자의 로그인 표시, 전환 이유를 정리했습니다. [전환 기록](docs/run-log.md#콘솔-접속-주체와-실습-권한) |
 | 13 · HTTP 200의 확인 범위 | 내부 Nginx와 Gemini 요청의 목적과 확인 범위가 각각 표시됩니다. [HTTP 200 비교](docs/run-log.md#http-200의-확인-범위) |
 
 ## 과제 목표와 확인 위치
 
-서울 리전에서 콘솔 로그인부터 서버 접속, 웹 응답, AI 요청, 자원 정리까지 확인한 과정입니다. 2026년 12월 18일 재검증 기록을 중심으로 읽습니다. 서버와 임시 계정은 삭제했으므로 아래 기록으로 결과를 확인할 수 있습니다.
+서울 리전에서 콘솔 로그인부터 서버 접속, 웹 응답, AI 요청, 자원 정리까지 확인한 과정입니다. 12월 18일의 로그인과 AI 응답, 19일의 Python 실행 결과를 날짜별로 읽습니다. 서버와 임시 계정은 삭제했으므로 아래 기록으로 결과를 확인할 수 있습니다.
 
 ### 1. 실습용 IAM 사용자로 로그인하고 서울 리전 선택하기
 
@@ -36,8 +44,8 @@
 
 **관련 소스코드**
 
-- [로그인 주체와 권한 · `docs/run-log.md` 7~12줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L7-L12)
-- [실습 서버의 지역 · `docs/run-log.md` 14~18줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L14-L18)
+- [로그인 주체와 권한 · `docs/run-log.md` 79~84줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L79-L84)
+- [실습 서버의 지역 · `docs/run-log.md` 86~90줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L86-L90)
 
 ### 2. EC2를 만들고 키페어로 원격 접속하기
 
@@ -45,12 +53,13 @@
 
 **구현 내용 및 확인 방법**
 
-접속을 허용한 PC 한 곳과 개인키 파일 권한을 먼저 확인합니다. SSH는 원격으로 명령을 실행하는 접속 방식입니다. 접속 후 `whoami`가 `ec2-user`를 반환한 줄과 `lsblk`에 나온 8GB 디스크 번호를 확인합니다. 콘솔 로그인 사용자와 서버 내부 사용자가 구별됩니다.
+접속을 허용한 PC 한 곳과 개인키 파일 권한을 먼저 확인합니다. SSH는 원격으로 명령을 실행하는 접속 방식입니다. 접속 후 `whoami`가 `ec2-user`를 반환한 줄과 `lsblk`에 나온 8 GiB 디스크 번호를 확인합니다. 콘솔 로그인 사용자와 서버 내부 사용자가 구별됩니다.
 
 **관련 소스코드**
 
-- [키 보관·접속 조건·명령 결과 · `docs/run-log.md` 14~24줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L14-L24)
-- [서버와 부팅 디스크 대조 · `docs/cleanup-checklist.md` 7~10줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L7-L10)
+- [12월 18일 키 보관·접속 조건·명령 결과 · `docs/run-log.md` 86~96줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L86-L96)
+- [12월 18일 서버와 부팅 디스크 대조 · `docs/cleanup-checklist.md` 56~62줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L56-L62)
+- [12월 19일 SSH와 디스크 출력](docs/run-log.md#서버에서-실행한-검사) · [같은 날의 자원 표](docs/cleanup-checklist.md#자원별-체크리스트)
 
 ### 3. 웹 서버를 설치하고 응답 확인하기
 
@@ -62,8 +71,8 @@
 
 **관련 소스코드**
 
-- [설치 명령과 내부 응답 · `docs/run-log.md` 18~34줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L18-L34)
-- [HTTP 200의 확인 범위 · `docs/run-log.md` 50~55줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L50-L55)
+- [설치 명령과 내부 응답 · `docs/run-log.md` 90~112줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L90-L112)
+- [HTTP 200의 확인 범위 · `docs/run-log.md` 165~170줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L165-L170)
 
 ### 4. 서버에서 AI에 질문하고 인증키 다루기
 
@@ -75,8 +84,8 @@
 
 **관련 소스코드**
 
-- [키 읽기와 응답 기록 · `call_ai.py` 40~66줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/call_ai.py#L40-L66)
-- [실제 질문과 답변 · `docs/run-log.md` 36~48줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L36-L48)
+- [키 읽기와 응답 기록 · `call_ai.py` 40~73줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/call_ai.py#L40-L73)
+- [실제 질문과 답변 · `docs/run-log.md` 114~163줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L114-L163)
 
 ### 5. 자원별 비용 발생 기준과 삭제 후 재확인
 
@@ -88,9 +97,9 @@
 
 **관련 소스코드**
 
-- [자원별 생성·삭제 대조 · `docs/cleanup-checklist.md` 3~15줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L3-L15)
-- [실제 청구량과 조회 한계 · `docs/cleanup-checklist.md` 37~55줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L37-L55)
-- [최종 누락 확인 · `docs/cleanup-checklist.md` 57~61줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L57-L61)
+- [자원별 생성·삭제 대조 · `docs/cleanup-checklist.md` 3~30줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L3-L30)
+- [12월 18일 조회한 청구량과 조회 한계 · `docs/cleanup-checklist.md` 94~132줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L94-L132)
+- [12월 18일 정리 확인 · `docs/cleanup-checklist.md` 134~138줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L134-L138)
 
 ### 6. 오류 메시지에서 원인을 좁히고 조치 기록하기
 
@@ -102,8 +111,14 @@ Gemini가 인증을 거절한 401 기록과 키를 다시 입력한 뒤 받은 2
 
 **관련 소스코드**
 
-- [오류별 조건과 조치 · `troubleshooting.md` 29~35줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/troubleshooting.md?plain=1#L29-L35)
-- [인증키가 없을 때의 처리 · `call_ai.py` 47~49줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/call_ai.py#L47-L49)
+- [오류별 조건과 조치](docs/troubleshooting.md)
+- [인증키가 없을 때의 처리 · `call_ai.py` 50~52줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/call_ai.py#L50-L52)
+
+## 개발 환경과 검증 범위
+
+12월 18일 실습 서버에서 HTTP 200과 Gemini 답변을 받았을 때의 Python은 **3.9.25**였습니다. 과제는 **3.10 이상**을 요구합니다. 수정한 프로그램은 낮은 버전에서 요청을 보내기 전에 종료합니다. [Python 3.11과 CloudShell 재확인 절차](docs/run-log.md#실행-환경과-신원-재확인)에 실제 출력과 재실행 방법을 구분했습니다.
+
+오프라인 검사 명령은 `python3.11 -m unittest discover -s tests -v`입니다. 외부 API나 AWS 자원을 사용하지 않고 실행 조건과 응답 저장을 확인합니다.
 
 ## 실행 전 확정할 것
 
@@ -114,12 +129,11 @@ Gemini가 인증을 거절한 401 기록과 키를 다시 입력한 뒤 받은 2
 
 ## 검증 순서
 
-1. 전용 IAM 사용자로 로그인한 뒤 IAM 콘솔에서 사용자 ARN을 확인하고 CloudTrail에서 활동의 사용자 이름을 대조합니다. CloudShell을 사용할 수 있는 경우 `aws sts get-caller-identity --region ap-northeast-2`로 현재 권한 주체를 추가 확인합니다. 이번 재실습은 IAM 콘솔과 CloudTrail로 확인했습니다.
-2. 인스턴스를 만들고 내 IP/32에만 SSH를 열어 실제로 접속합니다. 3-2의 새 학습용 VPC 템플릿을 함께 쓸 수 있지만 각 미션의 증거를 구분합니다.
-3. 서버 안에서 `whoami`, OS 확인, Nginx 실행과 `curl -i http://127.0.0.1/health`의 실제 HTTP 200을 기록합니다. 200은 서버가 요청을 처리했다는 뜻입니다.
-4. EC2에서 셸 명령 추적을 끈 뒤 `read -rs AI_API_KEY`로 키를 화면에 표시하지 않고 입력하고, `export AI_API_KEY`를 실행합니다. OpenAI는 `python3 call_ai.py --model 모델이름 --out ai-response.txt`를 실행합니다. Gemini는 `python3 call_ai.py --provider gemini --model 모델이름 --out ai-response.txt`를 실행합니다. 각 계정에서 활성화된 모델을 지정합니다. 호출 결과에는 HTTP 상태와 응답 본문이 기록됩니다.
-5. 응답 확인 후 `unset AI_API_KEY`로 현재 셸 변수를 지웁니다. shell history·스크립트·환경 파일에 키를 직접 적지 않았는지 확인합니다.
-6. 생성한 EC2·EBS·키페어·SG·공인 IPv4의 ID와 생성/정리 시각을 체크리스트에 기록합니다. 실제 AWS 정리 후 CloudTrail의 RunInstances·TerminateInstances 이벤트를 확인합니다. 로그 지연이 있으면 재확인 시각도 남깁니다.
+1. 서울 리전에서 실습용 IAM 사용자로 로그인하고 CloudShell에서 `aws sts get-caller-identity --region ap-northeast-2`를 실행해 계정과 ARN을 확인합니다. 콘솔 표시와 명령 결과를 나눠 기록합니다.
+2. 키페어 생성 시각과 위치, 키의 접근 권한, 보안 그룹에서 허용한 단일 IP 범위를 확인하고 SSH로 접속합니다.
+3. 서버에서 사용자와 디스크를 확인한 뒤 Nginx를 실행하고 내부 HTTP 상태와 본문을 확인합니다. Amazon Linux 2023에서는 `python3.11 --version`을 먼저 확인합니다.
+4. [호출 절차](docs/run-log.md#실행-환경과-신원-재확인)에 따라 환경변수로 인증하고 응답을 비공개 파일에 저장합니다. 공개용 사본에서는 민감한 값을 가립니다.
+5. 키를 해제한 후 서버와 연관 자원을 정리합니다. CloudTrail의 생성·종료 이벤트와 삭제 후 조회 결과를 [체크리스트](docs/cleanup-checklist.md)에 기록합니다.
 
 ## 제출 문서
 
