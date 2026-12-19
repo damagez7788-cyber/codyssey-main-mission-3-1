@@ -269,3 +269,44 @@ nvme0n1 vol00278e6ebff528ab8   8G
 ```
 
 `gemini-3.1-flash-lite`에서 HTTP 200과 종료 사유 `STOP`을 확인했습니다. 답변은 “웹 서버는 클라이언트의 요청을 받아 웹 페이지나 데이터를 전달하는 역할을 합니다.”였습니다. [이 회차의 응답 발췌](gemini-response-excerpt.txt) · [초기 자원 정리](cleanup-checklist.md#이전-실습의-자원-정리)
+
+## 서울 CloudShell 재확인
+
+**2026-12-19 16:25 KST** · 서울 리전에서 프로젝트 역할로 CloudShell을 열었습니다. 명령 입력창이 준비되기 전에 계정 확인 안내가 나타났습니다. [화면 문구와 재확인 방법](troubleshooting.md#cloudshell-계정-확인-단계)
+
+CloudTrail 이벤트 기록에서 확인한 필드만 발췌했습니다. 원본 시각은 UTC이며 한국 시간으로 16:25:35입니다.
+
+```json
+{
+  "userIdentity": { "type": "AssumedRole" },
+  "eventTime": "2026-12-19T07:25:35Z",
+  "eventSource": "cloudshell.amazonaws.com",
+  "eventName": "CreateEnvironment",
+  "awsRegion": "ap-northeast-2"
+}
+```
+
+- **확인한 사실** — 프로젝트 역할로 서울에 환경 생성을 요청했습니다. CloudTrail의 오류 코드 표시는 `-`였습니다. 이 기록만으로 터미널 준비 여부는 알 수 없습니다.
+- **실행하지 못한 명령** — `aws sts get-caller-identity`. 입력창이 없어 명령을 실행하지 못했고 출력도 없습니다.
+- **사용자 구분** — [12월 18일 콘솔 로그인](#콘솔-접속-주체와-실습-권한)은 실습용 IAM 사용자로 진행했습니다. 그 사용자는 실습 후 삭제했습니다. 19일의 프로젝트 역할로 조회하면 해당 역할의 신원만 확인할 수 있습니다.
+
+## 임시 개인키 경로 재확인
+
+2026-12-19 16:28:46 KST에 작업 PC에서 아래 PowerShell 명령을 실행했습니다. 기준 폴더는 `mission3-1-publish/review-20261219`입니다. 키 내용은 읽지 않았습니다.
+
+```powershell
+$keys = 'private/lab31', '../../mission3-1-local-verification/audit-seoul-ssh', '../../mission3-1-local-verification/final-seoul-ssh'
+foreach ($key in $keys) {
+    [pscustomobject]@{ Name = Split-Path -Leaf $key; Folder = Test-Path -LiteralPath (Split-Path -Parent $key) -PathType Container; Exists = Test-Path -LiteralPath $key }
+}
+```
+
+```text
+Name            Folder Exists
+----            ------ ------
+lab31             True  False
+audit-seoul-ssh   True  False
+final-seoul-ssh   True  False
+```
+
+세 상위 폴더 모두 존재했고 지정한 세 경로에는 파일이 남아 있지 않았습니다. 이 검사는 기록한 경로에 한정됩니다. [AWS 키페어와 볼륨 정리 결과](cleanup-checklist.md#자원별-체크리스트)는 콘솔에서 별도로 확인했습니다.
