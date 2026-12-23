@@ -99,6 +99,27 @@ OK
 - IAM 사용자 목록에 표시된 ARN은 `arn:aws:iam::********8103:user/codyssey-mission31-audit`입니다. IAM의 콘솔 마지막 로그인 표시와 CloudTrail 사용자 이름을 대조했습니다. 서울 CloudTrail에는 이 사용자의 `DescribeRegions`(02:26:46 KST)과 `CreateEnvironment`(02:26:54 KST)이 기록됐습니다.
 - 연결 정책은 `AmazonEC2ReadOnlyAccess`, `AWSCloudShellFullAccess`, `AWSCloudTrail_ReadOnlyAccess`입니다. 서버와 네트워크의 생성·삭제는 프로젝트 역할이 시작한 CloudFormation 스택에서 수행했습니다. CloudShell은 계정 확인 대기 오류로 열리지 않아 `aws sts get-caller-identity`의 직접 출력은 확보하지 못했습니다. 위 ARN은 AWS IAM 콘솔에서 읽은 값입니다.
 
+#### 실습 사용자가 CloudShell을 요청한 기록
+
+서울 CloudTrail에서 사용자 이름으로 조회한 이벤트 9건 중 환경 생성 요청을 열었습니다. 2026년 12월 18일 02:26:54 KST에 요청한 사람의 ARN이 위 IAM 콘솔과 일치합니다. 다음은 [CloudTrail 사용자 정보](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-event-reference-user-identity.html)와 요청 필드를 발췌한 것입니다. 계정 번호 일부를 가렸습니다.
+
+```json
+{
+  "userIdentity": {
+    "type": "IAMUser",
+    "arn": "arn:aws:iam::********8103:user/codyssey-mission31-audit",
+    "userName": "codyssey-mission31-audit"
+  },
+  "eventTime": "2026-12-17T17:26:54Z",
+  "eventSource": "cloudshell.amazonaws.com",
+  "eventName": "CreateEnvironment",
+  "awsRegion": "ap-northeast-2",
+  "sessionCredentialFromConsole": "true"
+}
+```
+
+이 기록은 콘솔에서 요청한 사용자를 확인하는 근거입니다. 같은 조회 결과에 `GetCallerIdentity` 호출은 없었습니다. CloudShell 터미널에서 명령이 실행됐는지는 이 기록만으로 확인할 수 없습니다.
+
 ### SSH와 내부 Nginx 확인
 
 키페어 `codyssey-mission31-audit-seoul`은 02:37:28 KST에 등록이 완료됐습니다. Windows 실습 폴더 `mission3-1-local-verification/audit-seoul-ssh`에 임시 보관했습니다. 접속 전에 Windows ACL에서 허용 주체가 현재 계정 1개뿐이며 상속 규칙이 꺼진 상태(True)를 확인했습니다. 보안 그룹 `sg-05121b70e45bd85bf`은 TCP 22를 검증 PC의 공인 IPv4 한 개(`/32`)에 허용했습니다. 접속 주소와 키 값은 가렸습니다.
