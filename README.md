@@ -2,20 +2,20 @@
 
 강준권 · 본과정 3-1.
 
-[자원 점검표](docs/cleanup-checklist.md) · [실행 기록](docs/run-log.md) · [오류와 조치](docs/troubleshooting.md)
+[12월 18일 접속 계정·키 경로·SSH 출력](docs/run-log.md#12월-18일-접속-증빙) · [자원별 청구 및 정리 결과](docs/cleanup-checklist.md#자원별-청구-시작-시각과-정리-후-재조회-결과) · [CUR 2.0 원장 발췌](docs/cur-usage.md) · [오류와 조치](docs/troubleshooting.md)
 
 ## 실습 결과 한눈에 보기
 
 - **12월 19일 · [서울 EC2에서 Python 3.11.18 검증](docs/run-log.md#2026-12-19-서울-서버-검증)** — SSH 접속, Nginx 내부 응답 `200 OK`와 `healthy`, 오프라인 테스트 6건을 확인했습니다. API 키 없이 검사했고 [서버와 디스크를 정리](docs/cleanup-checklist.md#자원별-체크리스트)했습니다.
 - **12월 18일 · [실제 Gemini 응답](docs/run-log.md#같은-ec2의-gemini-요청과-응답)** — 당시 Python 3.9.25로 질문을 보내 HTTP 200과 한국어 답변을 받았습니다. 19일의 Python 3.11 검사는 키 없이 진행했습니다.
-- **CloudShell · 12월 19일 16:25 KST** — 서울에서 [환경 생성 요청](docs/run-log.md#서울-cloudshell-재확인)은 기록됐지만 계정 확인 단계에서 멈췄습니다. 실습용 IAM 사용자의 명령 출력은 확보하지 못했습니다.
-- **12월 18일 과금과 정리** — [자원별 청구 시작 시각과 재조회 결과](docs/cleanup-checklist.md#자원별-청구-시작-시각과-정리-후-재조회-결과)를 한 표에 정리했습니다. 서버·디스크·공인 주소는 사용 조건과 정리 결과를 확인했습니다. [AWS 시간별 사용 보고서](docs/cleanup-checklist.md#실습-시간대의-aws-시간별-사용량)에서 세 종류의 사용량을 확인했습니다. 자원 ID가 비어 있어 각 자원의 실제 과금 시작 시각은 미확인입니다.
+- **12월 29일 · [서울 CloudShell 재확인](docs/run-log.md#서울-cloudshell-재확인)** — 실습 프로젝트에서 계정 확인 오류로 명령을 실행하지 못했습니다. 18일 IAM 사용자 ARN은 콘솔 기록에서 확인했습니다.
+- **12월 18일과 19일 과금** — [CUR 2.0 사용 기록](docs/cur-usage.md)에서 서버·디스크·공인 IP의 최초 청구 구간은 각각 18일 02:00~03:00, 19일 15:00~16:00(한국 시간)입니다. 이 기록은 시간 단위로 집계되며 초 단위 과금 개시 시각은 표시되지 않습니다.
 
 ## 실습 기록 찾아보기
 
 | 확인할 내용 | 기록 위치 |
 | --- | --- |
-| 1 · 9　실습 사용자로 전환한 이유, 로그인 계정, 키 보관 위치와 SSH 출력 | [IAM 접속부터 서버 명령까지](docs/run-log.md#2026-12-18-전용-iam-사용자와-동일-ec2-재검증) |
+| 1 · 9　실습 사용자로 전환한 이유, 로그인 계정, 키 보관 위치와 SSH 출력 | [IAM 접속부터 서버 명령까지](docs/run-log.md#12월-18일-접속-증빙) |
 | 2 · 8 · 13　운영체제와 설치 명령, 내부·외부 응답으로 확인한 범위 | [Nginx 설치](docs/run-log.md#서버와-ssh-접속-준비) · [HTTP 200의 의미](docs/run-log.md#http-200의-확인-범위) |
 | 3 · 11　AI 요청·응답, 키 전달과 파일·셸 기록 관리 | [실제 Gemini 호출](docs/run-log.md#같은-ec2의-gemini-요청과-응답) · [인증정보 관리](docs/run-log.md#키가-남을-수-있는-곳과-확인-범위) |
 | 4 · 10　청구 시작 시각과 정리 결과, 자원별 비용 발생 조건 | [18일 과금과 재조회](docs/cleanup-checklist.md#자원별-청구-시작-시각과-정리-후-재조회-결과) · [19일 재실습](docs/cleanup-checklist.md#자원별-체크리스트) |
@@ -47,8 +47,8 @@ AWS 콘솔은 서버를 관리하는 웹 화면입니다. 누가 들어왔는지
 
 **관련 코드와 실행 기록**
 
-- [로그인 주체와 권한 · `docs/run-log.md` 95~100줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L95-L100)
-- [실습 서버의 지역 · `docs/run-log.md` 102~106줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L102-L106)
+- [로그인 주체와 권한 · `docs/run-log.md` 117~122줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L117-L122)
+- [실습 서버의 지역 · `docs/run-log.md` 147~149줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L147-L149)
 
 ### 2. EC2를 만들고 키페어로 원격 접속하기
 
@@ -68,8 +68,8 @@ AWS 콘솔은 서버를 관리하는 웹 화면입니다. 누가 들어왔는지
 
 **관련 코드와 실행 기록**
 
-- [12월 18일 키 보관·접속 조건·명령 결과 · `docs/run-log.md` 102~112줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L102-L112)
-- [12월 18일 서버와 부팅 디스크 대조 · `docs/cleanup-checklist.md` 91~97줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L91-L97)
+- [12월 18일 키 보관·접속 조건·명령 결과 · `docs/run-log.md` 145~155줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L145-L155)
+- [12월 18일 서버와 부팅 디스크 대조 · `docs/cleanup-checklist.md` 156~162줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L156-L162)
 - [12월 19일 SSH와 디스크 출력](docs/run-log.md#서버에서-실행한-검사) · [같은 날의 자원 표](docs/cleanup-checklist.md#자원별-체크리스트)
 
 ### 3. 웹 서버를 설치하고 응답 확인하기
@@ -90,8 +90,8 @@ AWS 콘솔은 서버를 관리하는 웹 화면입니다. 누가 들어왔는지
 
 **관련 코드와 실행 기록**
 
-- [설치 명령과 내부 응답 · `docs/run-log.md` 106~128줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L106-L128)
-- [HTTP 200의 확인 범위 · `docs/run-log.md` 200~206줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L200-L206)
+- [설치 명령과 내부 응답 · `docs/run-log.md` 149~171줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L149-L171)
+- [HTTP 200의 확인 범위 · `docs/run-log.md` 243~249줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L243-L249)
 
 ### 4. 서버에서 AI에 질문하고 인증키 다루기
 
@@ -112,7 +112,7 @@ AWS 콘솔은 서버를 관리하는 웹 화면입니다. 누가 들어왔는지
 **관련 코드와 실행 기록**
 
 - [키 읽기와 응답 기록 · `call_ai.py` 40~73줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/call_ai.py#L40-L73)
-- [실제 질문과 답변 · `docs/run-log.md` 130~192줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L130-L192)
+- [실제 질문과 답변 · `docs/run-log.md` 173~235줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/run-log.md?plain=1#L173-L235)
 
 ### 5. 자원별 비용 발생 기준과 삭제 후 재확인
 
@@ -128,13 +128,13 @@ AWS 콘솔은 서버를 관리하는 웹 화면입니다. 누가 들어왔는지
 
 **예시와 확인 방법**
 
-생성한 자원 번호를 적고 스택 삭제 후 서버 종료, 볼륨 목록, 공인 주소 해제, 네트워크와 키페어, 임시 저장 파일과 IAM 사용자를 차례로 대조했습니다. 서울 리전 월간 청구량에는 다른 실습도 포함됩니다. 생성 요청 시각만으로 개별 자원의 청구 시작 시각을 확정할 수 없어 청구 내역과 따로 표시했습니다.
+서버가 종료된 뒤 볼륨, 공인 주소, 네트워크, 키페어, 임시 파일과 IAM 사용자를 확인했습니다. 월간 사용량에는 다른 실습도 포함돼 있어 청구 원장의 자원 ID를 실습 기록과 맞춰 각 자원의 첫 사용 구간을 찾았습니다.
 
 **관련 코드와 실행 기록**
 
-- [자원별 생성·삭제 대조 · `docs/cleanup-checklist.md` 5~62줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L5-L62)
-- [12월 18일 조회한 청구량과 조회 한계 · `docs/cleanup-checklist.md` 129~173줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L129-L173)
-- [실습 자원 최종 정리 확인 · `docs/cleanup-checklist.md` 187~191줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L187-L191)
+- [자원별 생성·삭제 대조 · `docs/cleanup-checklist.md` 148~171줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L148-L171)
+- [12월 18일과 19일 자원별 청구 원장 발췌와 한계](docs/cur-usage.md)
+- [실습 자원 최종 정리 확인 · `docs/cleanup-checklist.md` 263~267줄](https://github.com/damagez7788-cyber/codyssey-main-mission-3-1/blob/main/docs/cleanup-checklist.md?plain=1#L263-L267)
 
 ### 6. 오류 메시지에서 원인을 좁히고 조치 기록하기
 

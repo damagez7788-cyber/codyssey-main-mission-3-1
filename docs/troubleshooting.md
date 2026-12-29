@@ -12,7 +12,7 @@
 | 12월 18일 첫 SSH 직후 내부 웹 요청 | `curl: (7) Failed to connect to 127.0.0.1:80` | `cloud-init`은 `running`, Nginx는 `inactive` | 초기화가 끝날 때까지 기다린 뒤 같은 주소로 재요청 | `done`, `active`, [HTTP 200 및 healthy](run-log.md#ssh와-내부-nginx-확인) |
 | 12월 19일 서버 부팅 직후 | `python3.11: command not found` | 설치 작업이 진행 중. 기존 서버의 Python은 3.9.25 | `cloud-init status --wait` 후 `python3.11 --version`으로 확인 | Python 3.11.18에서 [테스트 6개 통과](run-log.md#서버에서-실행한-검사). 실제 API 키는 사용하지 않음 |
 | Windows에서 여러 줄을 SSH로 전달 | `ambiguous redirect` | 마지막 줄 리디렉션에 줄바꿈 문자가 붙었음 | 끝줄을 분리하고 SSH 종료 상태와 테스트 출력을 함께 확인 | 테스트 출력 끝에 `OK` 확인 |
-| 개별 자원의 청구 시간 조회 | `bcm-data-exports:ListExports` 접근 거부, 기존 보고서 데이터 행 0건 | 조직 정책에 의한 제한과 월간 집계만 확인됨 | 청구서와 CloudTrail을 나눠 기록하고 AWS에 자원별 사용 시각 문의 | [시간별 조회 결과](cleanup-checklist.md#자원별-청구-시작-시각-재조회). 12월 19일 확인 시 답변 대기 |
+| 개별 자원의 청구 시간 조회 | 실습 계정의 내보내기 목록 조회 권한 제한 | 기본 보고서에 자원 ID 누락 | 관리 계정에서 12월 CUR 2.0의 자원 ID와 사용 유형 대조 | [12월 29일 확인한 두 실습의 청구 기록](cur-usage.md) |
 
 ## 서버 준비 전후의 실제 출력
 
@@ -48,7 +48,7 @@ HTTP/1.1 200 OK
 
 ## CloudShell 계정 확인 단계
 
-2026-12-19 16:25 KST에 서울 리전의 CloudShell에서 본 안내입니다.
+2026-12-19 16:25 KST와 12월 29일 실습 프로젝트 역할로 서울 CloudShell을 열었을 때 같은 계정 확인 안내가 나타났습니다. [최근 시도와 확인 범위](run-log.md#서울-cloudshell-재확인)
 
 > 환경을 생성할 수 없습니다. 계정 확인이 진행 중입니다. 새 계정의 경우 최대 2일이 걸릴 수 있습니다.
 

@@ -331,3 +331,26 @@ final-seoul-ssh   True  False
 ```
 
 세 상위 폴더 모두 존재했고 지정한 세 경로에는 파일이 남아 있지 않았습니다. 이 검사는 기록한 경로에 한정됩니다. [AWS 키페어와 볼륨 정리 결과](cleanup-checklist.md#자원별-체크리스트)는 콘솔에서 별도로 확인했습니다.
+## 12월 18일 접속 증빙
+
+**AWS 콘솔에서 누가 로그인했는지**와 **SSH로 어느 서버에 접속했는지**를 구분했습니다. 서울 리전에서 자원 생성은 프로젝트 역할이 담당했고, 콘솔 로그인은 아래 IAM 사용자로 확인했습니다.
+
+| 확인 항목 | 2026-12-18 서울 실습 기록 |
+| --- | --- |
+| AWS 접속 계정과 IAM 사용자 ARN | `New Project (********8103)` · `arn:aws:iam::********8103:user/codyssey-mission31-audit` |
+| 로그인 근거 | [IAM 콘솔과 CloudTrail](#콘솔-접속-주체와-실습-권한)에서 같은 사용자 이름 확인 |
+| 키페어와 PC의 개인키 경로 | `codyssey-mission31-audit-seoul` · `mission3-1-local-verification/audit-seoul-ssh` (실습 후 [삭제 확인](#임시-개인키-경로-재확인)) |
+| SSH 접속 대상 | `i-09bceb320ba80fb86` · 서울 `ap-northeast-2a` · Linux 계정 `ec2-user` |
+
+[SSH 성공 출력 원문](#ssh와-내부-nginx-확인) 중 사용자와 부팅 디스크를 확인한 부분입니다.
+
+```text
+$ whoami; python3 --version; lsblk -ndo NAME,SERIAL,SIZE
+ec2-user
+Python 3.9.25
+nvme0n1 vol0cd112415198aa5e3   8G
+```
+
+`ec2-user`는 서버 안에서 명령을 실행한 계정입니다. 디스크 일련번호에 하이픈을 복원하면 [청구 원장](cur-usage.md)의 `vol-0cd112415198aa5e3`와 일치합니다. IAM 사용자 신원은 콘솔에서 확인했고 [CloudShell 명령 출력](#서울-cloudshell-재확인)은 확보하지 못했습니다.
+
+**2026-12-29 KST** · 실습 계정 `New Project (********8103)`의 프로젝트 역할로 서울 리전을 다시 열었습니다. AWS가 “환경을 생성할 수 없습니다. 계정 확인이 진행 중입니다.”라고 표시해 `aws sts get-caller-identity`를 실행하지 못했습니다. 이 결과는 18일 전용 IAM 사용자로 실행한 출력이 아닙니다. 기존 환경은 삭제하지 않았습니다.
